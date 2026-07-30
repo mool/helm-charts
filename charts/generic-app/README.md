@@ -1,6 +1,6 @@
 # generic-app
 
-![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.4.1](https://img.shields.io/badge/Version-0.4.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A generic Helm chart for deploying applications in Kubernetes. This chart
 provides a flexible, security-hardened foundation for deploying both
@@ -22,6 +22,8 @@ customization options.
 ## Features
 
 - **Flexible Workload Types**: Deploy as Deployment or StatefulSet
+- **Container Environment**: Configure native Kubernetes `env` and `envFrom` entries
+- **Deployment Strategy**: Select rolling updates or `Recreate` for Deployment workloads
 - **Security-Hardened Defaults**: Non-root user, read-only filesystem, dropped capabilities, seccomp profiles
 - **ConfigMap Support**: Create and auto-mount configuration files
 - **Ingress Configuration**: Expose services with customizable ingress rules
@@ -256,6 +258,9 @@ To customize security settings, override the `podSecurityContext` and `securityC
 | autoscaling | object | `{"enabled":false,"maxReplicas":10,"minReplicas":1,"targetCPUUtilizationPercentage":80}` | This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/ |
 | configMap | object | `{"data":{},"enabled":false,"mountPath":"","volumeName":"config"}` | ConfigMap configuration - creates a ConfigMap with specified data |
 | containerPort | int | `8080` | Container port configuration |
+| deployment.strategy | object | `{"type":"RollingUpdate"}` | Deployment update strategy |
+| env | list | `[]` | Environment variables for the primary container Supports native Kubernetes EnvVar entries, including valueFrom references. |
+| envFrom | list | `[]` | Environment sources for the primary container Supports native Kubernetes EnvFromSource entries. |
 | extraManifests | list | `[]` | Additional arbitrary manifests to render alongside the chart resources. Each item may be a Kubernetes object map or a raw YAML string, and is rendered through tpl so you can reference .Values, .Release, and named templates. Example: extraManifests:   - apiVersion: v1     kind: Secret     metadata:       name: "{{ include \"app.name\" . }}-extra"     type: Opaque     stringData:       token: "{{ .Release.Name }}" |
 | httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":[],"labels":{},"parentRefs":[],"rules":[]}` | Gateway API HTTPRoute configuration. The Gateway API CRDs must be installed in the cluster before enabling this resource. |
 | httpRoute.annotations | object | `{}` | Annotations to add to the HTTPRoute |
