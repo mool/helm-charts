@@ -94,3 +94,68 @@ tests:
           path: spec.template.spec.containers[0].readinessProbe
       - notExists:
           path: spec.template.spec.containers[0].startupProbe
+
+  - it: should omit environment fields when their lists are empty
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env
+      - notExists:
+          path: spec.template.spec.containers[0].envFrom
+
+  - it: should render literal and secret-backed environment values
+    set:
+      env:
+        - name: LOG_LEVEL
+          value: info
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: app-config
+              key: AUTH_SESSION_SECRET
+      envFrom:
+        - secretRef:
+            name: shared-env
+        - configMapRef:
+            name: shared-settings
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[0]
+          value:
+            name: LOG_LEVEL
+            value: info
+      - equal:
+          path: spec.template.spec.containers[0].env[1]
+          value:
+            name: AUTH_SESSION_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: app-config
+                key: AUTH_SESSION_SECRET
+      - equal:
+          path: spec.template.spec.containers[0].envFrom[0]
+          value:
+            secretRef:
+              name: shared-env
+      - equal:
+          path: spec.template.spec.containers[0].envFrom[1]
+          value:
+            configMapRef:
+              name: shared-settings
+
+  - it: should render the default rolling update strategy
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: RollingUpdate
+
+  - it: should render a Recreate strategy
+    set:
+      deployment:
+        strategy:
+          type: Recreate
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: Recreate

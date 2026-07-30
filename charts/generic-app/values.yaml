@@ -13,6 +13,12 @@ replicaCount: 1
 # - StatefulSets: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
 workloadType: Deployment
 
+# Deployment-specific configuration (only used when workloadType is "Deployment")
+deployment:
+  # -- Deployment update strategy
+  strategy:
+    type: RollingUpdate
+
 # StatefulSet-specific configuration (only used when workloadType is "StatefulSet")
 statefulSet:
   # -- Pod management policy: OrderedReady or Parallel
@@ -55,6 +61,14 @@ image:
 # information can be found here:
 # https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
+
+# -- Environment variables for the primary container
+# Supports native Kubernetes EnvVar entries, including valueFrom references.
+env: []
+
+# -- Environment sources for the primary container
+# Supports native Kubernetes EnvFromSource entries.
+envFrom: []
 
 # This section builds out the service account more information can be found
 # here: https://kubernetes.io/docs/concepts/security/service-accounts/

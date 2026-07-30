@@ -164,3 +164,37 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].image
           value: nginx:latest
+
+  - it: should render environment values in the StatefulSet container
+    set:
+      workloadType: StatefulSet
+      env:
+        - name: LOG_LEVEL
+          value: debug
+      envFrom:
+        - secretRef:
+            name: stateful-env
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[0]
+          value:
+            name: LOG_LEVEL
+            value: debug
+      - equal:
+          path: spec.template.spec.containers[0].envFrom[0]
+          value:
+            secretRef:
+              name: stateful-env
+
+  - it: should not render Deployment strategy on a StatefulSet
+    set:
+      workloadType: StatefulSet
+      deployment:
+        strategy:
+          type: Recreate
+    asserts:
+      - notExists:
+          path: spec.strategy
+      - equal:
+          path: spec.updateStrategy.type
+          value: RollingUpdate
