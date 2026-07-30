@@ -1,6 +1,6 @@
 # generic-app
 
-![Version: 0.3.2](https://img.shields.io/badge/Version-0.3.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A generic Helm chart for deploying applications in Kubernetes. This chart
 provides a flexible, security-hardened foundation for deploying both
@@ -25,6 +25,7 @@ customization options.
 - **Security-Hardened Defaults**: Non-root user, read-only filesystem, dropped capabilities, seccomp profiles
 - **ConfigMap Support**: Create and auto-mount configuration files
 - **Ingress Configuration**: Expose services with customizable ingress rules
+- **Gateway API Support**: Expose services with optional HTTPRoute resources
 - **Horizontal Pod Autoscaling**: Scale based on CPU/memory utilization
 - **ServiceMonitor**: Prometheus monitoring integration out of the box
 - **NetworkPolicy**: Control pod network traffic for enhanced security
@@ -177,6 +178,26 @@ resources:
 helm install database oci://ghcr.io/mool/generic-app -f values-stateful.yaml
 ```
 
+### Gateway API HTTPRoute
+
+Attach the application to an existing Gateway. When `rules` is omitted, the
+route forwards traffic to the Service created by this chart on `service.port`:
+
+```yaml
+# values-httproute.yaml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: public-gateway
+      namespace: gateway-system
+  hostnames:
+    - app.example.com
+```
+
+```bash
+helm install my-app oci://ghcr.io/mool/generic-app -f values-httproute.yaml
+```
+
 ### Extra Manifests
 
 Render additional resources that are not modeled directly by the chart:
@@ -236,6 +257,13 @@ To customize security settings, override the `podSecurityContext` and `securityC
 | configMap | object | `{"data":{},"enabled":false,"mountPath":"","volumeName":"config"}` | ConfigMap configuration - creates a ConfigMap with specified data |
 | containerPort | int | `8080` | Container port configuration |
 | extraManifests | list | `[]` | Additional arbitrary manifests to render alongside the chart resources. Each item may be a Kubernetes object map or a raw YAML string, and is rendered through tpl so you can reference .Values, .Release, and named templates. Example: extraManifests:   - apiVersion: v1     kind: Secret     metadata:       name: "{{ include \"app.name\" . }}-extra"     type: Opaque     stringData:       token: "{{ .Release.Name }}" |
+| httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":[],"labels":{},"parentRefs":[],"rules":[]}` | Gateway API HTTPRoute configuration. The Gateway API CRDs must be installed in the cluster before enabling this resource. |
+| httpRoute.annotations | object | `{}` | Annotations to add to the HTTPRoute |
+| httpRoute.enabled | bool | `false` | Enable HTTPRoute creation |
+| httpRoute.hostnames | list | `[]` | Hostnames matched by the HTTPRoute |
+| httpRoute.labels | object | `{}` | Additional labels to add to the HTTPRoute |
+| httpRoute.parentRefs | list | `[]` | Gateway parent references |
+| httpRoute.rules | list | `[]` | HTTPRoute rules. When empty, traffic is routed to this chart's Service using service.port. |
 | image.pullPolicy | string | `"IfNotPresent"` | This sets the pull policy for images. |
 | image.repository | string | `"nginx"` | The image repository name. |
 | image.tag | string | `""` | The image tag. |
