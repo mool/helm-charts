@@ -142,6 +142,31 @@ tests:
             configMapRef:
               name: shared-settings
 
+  - it: should omit command and args when their lists are empty
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].command
+      - notExists:
+          path: spec.template.spec.containers[0].args
+
+  - it: should render command and args
+    set:
+      command:
+        - /bin/sh
+        - -c
+      args:
+        - exec app --serve
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value:
+            - /bin/sh
+            - -c
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - exec app --serve
+
   - it: should render the default rolling update strategy
     asserts:
       - equal:

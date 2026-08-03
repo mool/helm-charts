@@ -186,6 +186,25 @@ tests:
             secretRef:
               name: stateful-env
 
+  - it: should render command and args in the StatefulSet container
+    set:
+      workloadType: StatefulSet
+      command:
+        - /app/server
+      args:
+        - --listen
+        - :8080
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value:
+            - /app/server
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --listen
+            - :8080
+
   - it: should not render Deployment strategy on a StatefulSet
     set:
       workloadType: StatefulSet
