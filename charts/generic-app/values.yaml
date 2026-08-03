@@ -62,6 +62,12 @@ image:
 # https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
 
+# -- Entrypoint array for the primary container. When empty, uses the image default entrypoint.
+command: []
+
+# -- Arguments array for the primary container. When empty, uses the image default arguments.
+args: []
+
 # -- Environment variables for the primary container
 # Supports native Kubernetes EnvVar entries, including valueFrom references.
 env: []

@@ -1,6 +1,6 @@
 # generic-app
 
-![Version: 0.4.1](https://img.shields.io/badge/Version-0.4.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.4.2](https://img.shields.io/badge/Version-0.4.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A generic Helm chart for deploying applications in Kubernetes. This chart
 provides a flexible, security-hardened foundation for deploying both
@@ -255,7 +255,9 @@ To customize security settings, override the `podSecurityContext` and `securityC
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | appName | string | `""` | App name. |
+| args | list | `[]` | Arguments array for the primary container. When empty, uses the image default arguments. |
 | autoscaling | object | `{"enabled":false,"maxReplicas":10,"minReplicas":1,"targetCPUUtilizationPercentage":80}` | This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/ |
+| command | list | `[]` | Entrypoint array for the primary container. When empty, uses the image default entrypoint. |
 | configMap | object | `{"data":{},"enabled":false,"mountPath":"","volumeName":"config"}` | ConfigMap configuration - creates a ConfigMap with specified data |
 | containerPort | int | `8080` | Container port configuration |
 | deployment.strategy | object | `{"type":"RollingUpdate"}` | Deployment update strategy |
