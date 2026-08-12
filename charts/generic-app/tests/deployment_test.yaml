@@ -167,6 +167,62 @@ tests:
           value:
             - exec app --serve
 
+  - it: should render init and sidecar containers
+    set:
+      initContainers:
+        - name: config-init
+          image: busybox:1.37
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - test -f /config/app.yaml
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+      sidecars:
+        - name: config-sync
+          image: busybox:1.37
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - while true; do sleep 5; done
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0]
+          value:
+            name: config-init
+            image: busybox:1.37
+            command:
+              - /bin/sh
+              - -c
+            args:
+              - test -f /config/app.yaml
+            volumeMounts:
+              - name: config
+                mountPath: /config
+                readOnly: true
+      - equal:
+          path: spec.template.spec.containers[1]
+          value:
+            name: config-sync
+            image: busybox:1.37
+            command:
+              - /bin/sh
+              - -c
+            args:
+              - while true; do sleep 5; done
+            volumeMounts:
+              - name: config
+                mountPath: /config
+                readOnly: true
+
   - it: should render the default rolling update strategy
     asserts:
       - equal:

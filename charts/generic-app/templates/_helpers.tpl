@@ -103,6 +103,10 @@ spec:
   securityContext:
     {{- toYaml . | nindent 4 }}
   {{- end }}
+  {{- with .Values.initContainers }}
+  initContainers:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
   containers:
     - name: {{ .Chart.Name }}
       {{- with .Values.securityContext }}
@@ -155,6 +159,9 @@ spec:
         {{- with .Values.volumeMounts }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+    {{- with .Values.sidecars }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   volumes:
     {{- if and .Values.configMap.enabled .Values.configMap.mountPath }}
     - name: {{ .Values.configMap.volumeName }}

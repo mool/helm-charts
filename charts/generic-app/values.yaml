@@ -68,6 +68,12 @@ command: []
 # -- Arguments array for the primary container. When empty, uses the image default arguments.
 args: []
 
+# -- Additional init containers. Each entry is rendered as a native Kubernetes container spec.
+initContainers: []
+
+# -- Additional sidecar containers. Each entry is rendered as a native Kubernetes container spec.
+sidecars: []
+
 # -- Environment variables for the primary container
 # Supports native Kubernetes EnvVar entries, including valueFrom references.
 env: []

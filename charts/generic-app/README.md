@@ -1,6 +1,6 @@
 # generic-app
 
-![Version: 0.4.2](https://img.shields.io/badge/Version-0.4.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.4.3](https://img.shields.io/badge/Version-0.4.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A generic Helm chart for deploying applications in Kubernetes. This chart
 provides a flexible, security-hardened foundation for deploying both
@@ -23,6 +23,7 @@ customization options.
 
 - **Flexible Workload Types**: Deploy as Deployment or StatefulSet
 - **Container Environment**: Configure native Kubernetes `env` and `envFrom` entries
+- **Init and Sidecar Containers**: Add native Kubernetes init and sidecar container specs
 - **Deployment Strategy**: Select rolling updates or `Recreate` for Deployment workloads
 - **Security-Hardened Defaults**: Non-root user, read-only filesystem, dropped capabilities, seccomp profiles
 - **ConfigMap Support**: Create and auto-mount configuration files
@@ -276,6 +277,7 @@ To customize security settings, override the `podSecurityContext` and `securityC
 | image.tag | string | `""` | The image tag. |
 | imagePullSecrets | list | `[]` | This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/ |
 | ingress | object | `{"annotations":{},"className":"","enabled":false,"hosts":[],"tls":[]}` | This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/ |
+| initContainers | list | `[]` | Additional init containers. Each entry is rendered as a native Kubernetes container spec. |
 | livenessProbe | object | `{}` | This is to setup the liveness probe more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/ |
 | networkPolicy.egress | list | `[{"ports":[{"port":53,"protocol":"UDP"}],"to":[]},{"ports":[{"port":443,"protocol":"TCP"}],"to":[]}]` | Egress rules |
 | networkPolicy.enabled | bool | `false` | Enable NetworkPolicy creation |
@@ -296,6 +298,7 @@ To customize security settings, override the `podSecurityContext` and `securityC
 | serviceAccount.create | bool | `true` | Specifies whether a service account should be created |
 | serviceAccount.name | string | `""` | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |
 | serviceMonitor | object | `{"annotations":{},"enabled":false,"endpoints":[],"interval":"30s","labels":{},"path":"/metrics","portName":"http","scrapeTimeout":"10s"}` | ServiceMonitor configuration for Prometheus monitoring |
+| sidecars | list | `[]` | Additional sidecar containers. Each entry is rendered as a native Kubernetes container spec. |
 | startupProbe | object | `{}` | This is to setup the startup probe. |
 | statefulSet.podManagementPolicy | string | `"OrderedReady"` | Pod management policy: OrderedReady or Parallel OrderedReady: Pods are created/terminated in order (default StatefulSet behavior) Parallel: Pods are created/terminated in parallel |
 | statefulSet.serviceName | string | `""` | Service name for the StatefulSet (defaults to headless service name or app name) This must match a headless service for proper DNS resolution |
